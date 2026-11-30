@@ -111,7 +111,7 @@
     loop(fig, draw, function () { state(X[3], 3, 1, true); }, function () { return 9.4; });
   });
 
-  /* DART: one mission in three levels. Learn (case file), Practice (the lens), Evaluation (shield). */
+  /* DART: three course stages. Learn (lesson), Practice (the lens), Evaluate (shield). */
   Array.prototype.forEach.call(document.querySelectorAll('[data-vig="mission"]'), function (fig) {
     function q(k) { return fig.querySelector('[data-da="' + k + '"]'); }
     function all(sel) { return Array.prototype.slice.call(fig.querySelectorAll(sel)); }
@@ -187,34 +187,85 @@
     mark();
   });
 
+  /* ExRxAI: a 3D figure squats; reps count only when the hips pass the prescribed-depth plane.
+     The view turns slowly while it plays, and a viewer can drag to turn it. */
   Array.prototype.forEach.call(document.querySelectorAll('[data-vig="squat"]'), function (fig) {
     function q(k) { return fig.querySelector('[data-ex="' + k + '"]'); }
-    var body = q('body'), arm = q('arm'), head = q('head'), count = q('count'), status = q('status');
-    var J = [q('j0'), q('j1'), q('j2'), q('j3')];
-    var A = { x: 105, y: 205 }, R = Math.PI / 180;
-    function pose(d) {
+    var svg = q('svg'), rig = q('rig'), floor = q('floor'), plane = q('plane'), plabel = q('plabel');
+    var count = q('count'), status = q('status'), R = Math.PI / 180;
+    var TARGET = 62, CX = 120, BASE = 196, PITCH = 16 * R, F = 520;
+    var yaw = 24 * R, userYaw = null, curD = 0;
+    /* Side-view pose (x forward, y up) from the earlier 2D figure, by squat depth d (0 standing, 1 full). */
+    function side(d) {
       var t1 = 28 * d * R, t2 = -75 * d * R, t3 = 40 * d * R, ph = 90 * (1 - d) * R;
-      var k = { x: A.x + 52 * Math.sin(t1), y: A.y - 52 * Math.cos(t1) };
-      var h = { x: k.x + 54 * Math.sin(t2), y: k.y - 54 * Math.cos(t2) };
-      var s = { x: h.x + 60 * Math.sin(t3), y: h.y - 60 * Math.cos(t3) };
-      var hd = { x: s.x + 22 * Math.sin(t3), y: s.y - 22 * Math.cos(t3) };
-      var hand = { x: s.x + 42 * Math.cos(ph), y: s.y + 42 * Math.sin(ph) };
-      var P = [A, k, h, s];
-      body.setAttribute('points', P.map(function (p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' '));
-      P.forEach(function (p, i) { J[i].setAttribute('cx', p.x.toFixed(1)); J[i].setAttribute('cy', p.y.toFixed(1)); });
-      arm.setAttribute('x1', s.x.toFixed(1)); arm.setAttribute('y1', s.y.toFixed(1));
-      arm.setAttribute('x2', hand.x.toFixed(1)); arm.setAttribute('y2', hand.y.toFixed(1));
-      head.setAttribute('cx', hd.x.toFixed(1)); head.setAttribute('cy', hd.y.toFixed(1));
+      var k = { x: 52 * Math.sin(t1), y: 52 * Math.cos(t1) };
+      var h = { x: k.x + 54 * Math.sin(t2), y: k.y + 54 * Math.cos(t2) };
+      var s = { x: h.x + 60 * Math.sin(t3), y: h.y + 60 * Math.cos(t3) };
+      var hd = { x: s.x + 22 * Math.sin(t3), y: s.y + 22 * Math.cos(t3) };
+      var hand = { x: s.x + 42 * Math.cos(ph), y: s.y - 42 * Math.sin(ph) };
+      return { a: { x: 0, y: 0 }, toe: { x: 29, y: 0 }, k: k, h: h, s: s, hd: hd, hand: hand };
     }
+    function P(x, y, z) {
+      var c = Math.cos(yaw), sn = Math.sin(yaw);
+      var X = x * c + z * sn, Z = -x * sn + z * c;
+      var Y = y * Math.cos(PITCH) - Z * Math.sin(PITCH), depth = y * Math.sin(PITCH) + Z * Math.cos(PITCH);
+      var f = F / (F + depth);
+      return { x: CX + X * f, y: BASE - Y * f, z: Z };
+    }
+    function quad(y) {
+      return y ? [P(-52, y, -32), P(48, y, -32), P(48, y, 32), P(-52, y, 32)] : [P(-58, y, -40), P(70, y, -40), P(70, y, 40), P(-58, y, 40)];
+    }
+    function pts(list) { return list.map(function (p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' '); }
+    function render(d) {
+      curD = d;
+      var s = side(d), W = 14, SH = 17, items = [];
+      floor.setAttribute('points', pts(quad(0)));
+      var pq = quad(TARGET); plane.setAttribute('points', pts(pq));
+      plane.classList.toggle('hit', s.h.y <= TARGET + 0.5);
+      function bone(p, q2, z1, z2, cls) { items.push({ k: 'l', a: P(p.x, p.y, z1), b: P(q2.x, q2.y, z2), c: cls, side: z1 === z2 ? z1 : 0 }); }
+      function joint(p, z) { items.push({ k: 'j', a: P(p.x, p.y, z), side: z }); }
+      [-W, W].forEach(function (z) {
+        bone(s.a, s.toe, z, z, 'foot'); bone(s.a, s.k, z, z); bone(s.k, s.h, z, z);
+        joint(s.a, z); joint(s.k, z); joint(s.h, z);
+      });
+      bone(s.h, s.h, -W, W); bone({ x: s.h.x, y: s.h.y }, s.s, 0, 0); bone(s.s, s.s, -SH, SH);
+      [-SH, SH].forEach(function (z) { bone(s.s, s.hand, z, z); joint(s.s, z); });
+      items.push({ k: 'h', a: P(s.hd.x, s.hd.y, 0) });
+      items.forEach(function (it) { it.z = it.k === 'l' ? (it.a.z + it.b.z) / 2 : it.a.z - (it.k === 'j' ? 2 : 0); });
+      items.sort(function (a, b) { return b.z - a.z; });
+      var out = '';
+      items.forEach(function (it) {
+        var far = it.side * Math.cos(yaw) > 0 ? ' far' : '';
+        if (it.k === 'l') out += '<line class="ex-bone' + (it.c ? ' ' + it.c : '') + far + '" x1="' + it.a.x.toFixed(1) + '" y1="' + it.a.y.toFixed(1) + '" x2="' + it.b.x.toFixed(1) + '" y2="' + it.b.y.toFixed(1) + '"/>';
+        else if (it.k === 'j') out += '<circle class="ex-joint' + far + '" cx="' + it.a.x.toFixed(1) + '" cy="' + it.a.y.toFixed(1) + '" r="4.5"/>';
+        else out += '<circle class="ex-head" cx="' + it.a.x.toFixed(1) + '" cy="' + it.a.y.toFixed(1) + '" r="12"/>';
+      });
+      rig.innerHTML = out;
+    }
+    /* Drag to turn. Vertical swipes still scroll the page on phones. */
+    var drag = null;
+    svg.addEventListener('pointerdown', function (e) {
+      drag = { x: e.clientX, yaw: yaw }; try { svg.setPointerCapture(e.pointerId); } catch (err) {}
+      fig.classList.add('dragging');
+    });
+    svg.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      var w = svg.getBoundingClientRect().width || 240;
+      yaw = drag.yaw + (e.clientX - drag.x) / w * Math.PI * 1.4; userYaw = yaw; render(curD);
+    });
+    function end() { drag = null; fig.classList.remove('dragging'); }
+    svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+    svg.addEventListener('click', function (e) { e.stopPropagation(); });
     function say(s, text) { if (status.getAttribute('data-s') !== s) { status.setAttribute('data-s', s); status.textContent = text; } }
     var reps = [1, 1, 0.45, 1], REP = 2400, HOLD = 1600, total = reps.length * REP + HOLD;
-    if (still) { pose(1); count.textContent = '3'; say('ok', 'Counted'); return; }
+    if (still) { render(1); count.textContent = '3'; say('ok', 'Counted'); return; }
     function draw(sec) {
+      if (userYaw === null && !drag) yaw = (24 + 20 * Math.sin(sec * 0.55)) * R;
       var t = (sec * 1000) % total, i = Math.floor(t / REP), counted = 0, j;
-      if (i >= reps.length) { pose(0); count.textContent = '3'; say('idle', 'Session complete'); }
+      if (i >= reps.length) { render(0); count.textContent = '3'; say('idle', 'Session complete'); fig.classList.remove('miss'); }
       else {
         var u = (t - i * REP) / 2000, d = u < 1 ? reps[i] * Math.pow(Math.sin(Math.PI * u), 2) : 0;
-        pose(d);
+        render(d);
         for (j = 0; j < i; j++) if (reps[j] > 0.9) counted++;
         var past = u >= 0.5;
         if (past && reps[i] > 0.9) counted++;
@@ -225,6 +276,7 @@
         fig.classList.toggle('miss', past && reps[i] <= 0.9);
       }
     }
+    render(0);
     loop(fig, draw, function () {}, function () { return total / 1000; });
   });
 })();

@@ -133,18 +133,11 @@
           </ul>
           <figure class="vig" data-vig="squat">
             <div class="vig-stage ex">
-              <svg viewBox="0 0 240 226" role="img" aria-label="A figure doing squats while its joints are tracked">
-                <line class="ex-floor" x1="24" y1="212" x2="216" y2="212"></line>
-                <line class="ex-target" x1="40" y1="143" x2="204" y2="143"></line>
-                <text class="ex-tlabel" x="204" y="137" text-anchor="end">prescribed depth</text>
-                <line class="ex-bone" x1="105" y1="205" x2="134" y2="208"></line>
-                <polyline class="ex-bone" data-ex="body" points="105,205 105,153 105,99 105,39"></polyline>
-                <line class="ex-bone" data-ex="arm" x1="105" y1="39" x2="105" y2="81"></line>
-                <circle class="ex-head" data-ex="head" cx="105" cy="17" r="12"></circle>
-                <circle class="ex-joint" data-ex="j0" cx="105" cy="205" r="5"></circle>
-                <circle class="ex-joint" data-ex="j1" cx="105" cy="153" r="5"></circle>
-                <circle class="ex-joint" data-ex="j2" cx="105" cy="99" r="5"></circle>
-                <circle class="ex-joint" data-ex="j3" cx="105" cy="39" r="5"></circle>
+              <svg class="ex3d" viewBox="0 0 240 226" role="img" aria-label="A 3D figure doing squats while its joints are tracked. Drag to turn it." data-ex="svg">
+                <polygon class="ex-floor3" data-ex="floor" points=""></polygon>
+                <polygon class="ex-plane" data-ex="plane" points=""></polygon>
+                <g class="ex-legend"><rect class="ex-plane" x="4" y="4" width="16" height="10" rx="2"></rect><text class="ex-tlabel" x="26" y="13">prescribed depth</text></g>
+                <g data-ex="rig"></g>
               </svg>
               <div class="ex-read">
                 <p class="vig-h">Reps counted</p>
@@ -152,7 +145,7 @@
                 <p class="ex-status" data-ex="status" data-s="idle">Tracking on device</p>
               </div>
             </div>
-            <figcaption>Illustration: only reps that reach the prescribed depth are counted.</figcaption>
+            <figcaption>Illustration: only reps that reach the prescribed depth are counted. <span class="ex-drag">Drag the figure to turn it.</span></figcaption>
           </figure>
           <a class="read" href="exrxai.html">Read the case study</a>
         </article>
@@ -167,11 +160,11 @@
           </ul>
           <figure class="vig" data-vig="mission">
             <div class="vig-stage dart">
-              <p class="vig-h">One mission, three levels<span class="pts">Agent points <b data-da="pts">0</b></span></p>
-              <ol class="lv" aria-label="Choose a level to look at"><li data-lv="0"><button type="button">Learn</button></li><li data-lv="1"><button type="button">Practice</button></li><li data-lv="2"><button type="button">Evaluation</button></li></ol>
+              <p class="vig-h">Inside one course<span class="pts">Points <b data-da="pts">0</b></span></p>
+              <ol class="lv" aria-label="Choose a stage to look at"><li data-lv="0"><button type="button">Learn</button></li><li data-lv="1"><button type="button">Practice</button></li><li data-lv="2"><button type="button">Evaluate</button></li></ol>
               <div class="ms">
                 <div class="ms-p" data-ms="0">
-                  <p class="ms-t">Case file <span>Warning sign: urgency</span></p>
+                  <p class="ms-t">Lesson <span>Warning sign: urgency</span></p>
                   <dl class="cf">
                     <div data-cf="1"><dt>Why scammers do it</dt><dd>So you act before you think.</dd></div>
                     <div data-cf="2"><dt>What to do</dt><dd>Slow down and verify first.</dd></div>
@@ -179,8 +172,8 @@
                   </dl>
                 </div>
                 <div class="ms-p" data-ms="1">
-                  <p class="ms-t">Intercepted from SCAMM <span>practice scenario</span></p>
-                  <svg class="ms-msg" viewBox="0 0 330 132" role="img" aria-label="A magnifying glass sweeps a suspicious text message and two warning signs light up">
+                  <p class="ms-t">Practice <span>a simulated text message</span></p>
+                  <svg class="ms-msg" viewBox="0 0 330 132" role="img" aria-label="A magnifying glass sweeps a simulated scam text and two warning signs light up">
                     <rect class="da-bubble" x="6" y="6" width="262" height="120" rx="16"></rect>
                     <rect class="da-hl" data-da="h1" x="0" y="0" width="0" height="0" rx="5"></rect>
                     <rect class="da-hl" data-da="h2" x="0" y="0" width="0" height="0" rx="5"></rect>
@@ -192,7 +185,7 @@
                   <p class="signs"><span data-sg="1">Urgency and money</span><span data-sg="2">Secrecy</span></p>
                 </div>
                 <div class="ms-p ms-ev" data-ms="2">
-                  <svg class="shield" viewBox="0 0 120 140" role="img" aria-label="A shield badge fills as the learner completes the evaluation">
+                  <svg class="shield" viewBox="0 0 120 140" role="img" aria-label="A shield badge fills as the learner finishes the final self-check">
                     <defs><clipPath id="shield-clip"><rect data-da="rise" x="0" y="140" width="120" height="140"></rect></clipPath></defs>
                     <path class="sh-bg" d="M60 8L108 26V70C108 100 88 122 60 132C32 122 12 100 12 70V26Z"></path>
                     <path class="sh-fill" clip-path="url(#shield-clip)" d="M60 8L108 26V70C108 100 88 122 60 132C32 122 12 100 12 70V26Z"></path>
@@ -200,15 +193,15 @@
                     <path class="sh-check" data-da="check" d="M40 70l14 15 27-32"></path>
                   </svg>
                   <div class="ev">
-                    <p data-ev="1">Evaluation completed</p>
+                    <p data-ev="1">Self-check done, no pass or fail</p>
                     <p data-ev="2">Rank up</p>
                     <p data-ev="3">Certificate earned</p>
                   </div>
                 </div>
               </div>
-              <p class="ms-ctl"><span class="ms-hint">Select a level to look at it.</span><button class="ms-play" type="button" hidden>Play all</button></p>
+              <p class="ms-ctl"><span class="ms-hint">Select a stage to look at it.</span><button class="ms-play" type="button" hidden>Play all</button></p>
             </div>
-            <figcaption>Illustration: every course runs Learn, Practice, Evaluation. Learners join as agents working to stop SCAMM, a fictional scam ring.</figcaption>
+            <figcaption>Illustration: three of the five stages every course follows. Courses open with a short Challenge quiz, and Reflect prompts run throughout. Learners earn points and move up in rank along the way.</figcaption>
           </figure>
           <a class="read" href="dart.html">Read the case study</a>
         </article>
@@ -301,6 +294,34 @@
     });
     replay.addEventListener('click', run);
     run();
+  })();
+
+  /* Cards tilt slightly toward the mouse. Skipped on touch screens and under reduced motion. */
+  (function () {
+    if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    document.querySelectorAll('.claims .ev, .feature, .work-card').forEach(function (card) {
+      var max = card.classList.contains('ev') ? 4 : 2, raf = null;
+      card.classList.add('tilt');
+      card.addEventListener('pointermove', function (e) {
+        if (e.pointerType !== 'mouse') return;
+        if (card.querySelector('.dragging')) { card.classList.remove('tilting'); card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg'); return; }
+        var r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        if (raf) cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(function () {
+          card.classList.add('tilting');
+          card.style.setProperty('--ry', ((x - 0.5) * 2 * max).toFixed(2) + 'deg');
+          card.style.setProperty('--rx', ((0.5 - y) * 2 * max).toFixed(2) + 'deg');
+          card.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+          card.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+        });
+      });
+      card.addEventListener('pointerleave', function () {
+        if (raf) cancelAnimationFrame(raf);
+        card.classList.remove('tilting');
+        card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg');
+      });
+    });
   })();
 
   document.querySelectorAll('[data-copy]').forEach(function (btn) {
