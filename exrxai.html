@@ -34,9 +34,9 @@
       <aside class="summary" aria-label="Summary">
         <h2>In 30 seconds</h2>
         <dl>
-          <dt>Problem</dt><dd>After discharge, patients exercise without feedback, and physicians have little visibility into recovery between visits.</dd>
+          <dt>Problem</dt><dd>Patients often exercise with no one checking their form, and physicians see little of their recovery between visits.</dd>
           <dt>My role</dt><dd>Product manager and builder: PRD, clinical rules worked out with the partner physician, workflow design, development, testing. About 600 commits across two codebases since June 2026.</dd>
-          <dt>Evidence so far</dt><dd>1,602 automated tests passing. A staged test found three defects; two are fixed on a branch. Counting accuracy isn’t measured yet.</dd>
+          <dt>Evidence so far</dt><dd>1,602 automated tests passing. A staged test found three defects; two are fixed on a branch. In a recorded re-test I ran myself, four exercises counted every rep correctly.</dd>
           <dt>Built with</dt><dd>Claude Code, Flutter, Google ML Kit, React, Fastify, PostgreSQL</dd>
           <dt>Status</dt><dd><span class="chip hold">Pre-launch</span> no patient data yet; seeking a hospital pilot partner</dd>
         </dl>
@@ -48,41 +48,42 @@
     <div class="wrap">
       <h2>The problem</h2>
       <div class="prose">
-        <p><strong>Exercise is the medicine in cardiac rehab, and the dose matters:</strong> too little limits the benefit, too much adds risk. After discharge, patients train alone with no feedback on form and no clear rule for when a symptom means stop, while physicians see recovery in fragments and can’t tell who needs them first.</p>
+        <p><strong>Exercise is the medicine in cardiac rehab, and the dose matters:</strong> too little limits the benefit, too much adds risk. A physician can prescribe the right dose, but patients carry it out session after session, often with no one checking their form or able to say whether a symptom means they should stop. Between visits, physicians see only fragments of what patients did, so it’s hard to tell whose plan needs adjusting and who needs attention first.</p>
       </div>
     </div>
   </section>
 
   <section class="case-sec">
     <div class="wrap">
-      <h2>Who it’s for</h2>
+      <h2>Users and permissions</h2>
       <div class="prose">
         <ul>
-          <li><strong>Patients</strong>, mostly older adults with reduced vision and little tablet experience, who need to know what to do today and that someone will respond if they feel unwell.</li>
-          <li><strong>Physicians</strong>, who need to know whom to look at first and to confirm each plan on evidence. A covering physician has the same rights when the supervisor is away.</li>
-          <li><strong>Researchers</strong>, who work from de-identified records, one row per rehab program.</li>
+          <li><strong>Patients</strong>, mostly older adults with reduced vision and little tablet experience, who need to know what to do today, when to stop, and when to seek emergency care.</li>
+          <li><strong>Physicians</strong>, who review training records and symptom reports, approve or adjust each plan, and need to see first who needs action.</li>
+          <li><strong>Research exports</strong> are done by physicians, for the patients they’re assigned to. Names are left out by default.</li>
         </ul>
-        <figure class="who-map" aria-label="Who sees what in ExRxAI">
+        <p><strong>The server enforces these rules, not the screen.</strong> A patient’s tablet receives only a plan a physician approved. Every request is checked against who is assigned to that patient and logged; a physician without an assignment can’t see that the patient exists.</p>
+        <figure class="who-map" aria-label="ExRxAI users and permissions">
           <div class="wm">
-            <div class="wm-card wm-patient"><b><span class="wm-av" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="15" cy="12" r="5"/><path d="M4.8 28.5a10.2 10.2 0 0 1 20.4 0"/><circle class="badge" cx="24.6" cy="23.6" r="5.6"/><path class="fillc" d="M24.6 26.6l-2.6-2.5a1.5 1.5 0 0 1 2.6-2 1.5 1.5 0 0 1 2.6 2z" stroke-width="0.8"/></svg></span>Patient</b><span>On a tablet. Sees only a plan a physician confirmed.</span></div>
+            <div class="wm-card wm-patient"><b><span class="wm-av" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="15" cy="12" r="5"/><path d="M4.8 28.5a10.2 10.2 0 0 1 20.4 0"/><circle class="badge" cx="24.6" cy="23.6" r="5.6"/><path class="fillc" d="M24.6 26.6l-2.6-2.5a1.5 1.5 0 0 1 2.6-2 1.5 1.5 0 0 1 2.6 2z" stroke-width="0.8"/></svg></span>Patient</b><span>On a tablet. Gets only an approved plan.</span></div>
             <div class="wm-link wm-l">
-              <p class="to-r">Rep counts, quality scores, symptom reports</p>
-              <p class="to-l">Confirmed prescription, pauses</p>
-              <p class="wm-note">Video never leaves the tablet</p>
+              <p class="to-r">Reps, quality scores, symptom reports</p>
+              <p class="to-l">Approved plan, pauses</p>
+              <p class="wm-note">Video stays on the tablet</p>
             </div>
-            <div class="wm-card wm-server"><b><svg class="wm-ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v6c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8v-6"/><path d="M4.5 11.5v6c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8v-6"/></svg>ExRxAI server</b><span>Records are append-only. Every read and write is logged.</span></div>
+            <div class="wm-card wm-server"><em class="wm-tag">System</em><b><svg class="wm-ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v6c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8v-6"/><path d="M4.5 11.5v6c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8v-6"/></svg>ExRxAI server</b><span>Every request is checked against who is assigned to each patient, and logged.</span></div>
             <div class="wm-link wm-r">
-              <p class="to-r">Patients sorted by what needs a physician</p>
+              <p class="to-r">Patients grouped by what’s waiting for a physician</p>
               <p class="to-l">Approve, adjust, pause, resume</p>
             </div>
-            <div class="wm-docs">
+            <div class="wm-docs"><p class="wm-group">Assigned physicians</p>
               <div class="wm-card wm-doc"><b><span class="wm-av" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="15" cy="12" r="5"/><path d="M4.8 28.5a10.2 10.2 0 0 1 20.4 0"/><path class="fillc" d="M9.6 10.6c0-4.4 2.5-7 5.4-7s5.4 2.6 5.4 7z"/><path class="cut" d="M15 5.6v3.4M13.3 7.3h3.4"/></svg></span>Supervising physician</b><span>One per patient.</span></div>
-              <div class="wm-card wm-doc"><b><span class="wm-av" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="15" cy="12" r="5"/><path d="M4.8 28.5a10.2 10.2 0 0 1 20.4 0"/><path class="fillc" d="M9.6 10.6c0-4.4 2.5-7 5.4-7s5.4 2.6 5.4 7z"/><path class="cut" d="M15 5.6v3.4M13.3 7.3h3.4"/><circle class="badge" cx="24.6" cy="23.6" r="5.6"/><path d="M24.6 21v2.8l1.8 1.1"/></svg></span>Covering physicians</b><span>Same rights while the supervisor is away.</span></div>
+              <div class="wm-card wm-doc"><b><span class="wm-av" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="15" cy="12" r="5"/><path d="M4.8 28.5a10.2 10.2 0 0 1 20.4 0"/><path class="fillc" d="M9.6 10.6c0-4.4 2.5-7 5.4-7s5.4 2.6 5.4 7z"/><path class="cut" d="M15 5.6v3.4M13.3 7.3h3.4"/><circle class="badge" cx="24.6" cy="23.6" r="5.6"/><path d="M24.6 21v2.8l1.8 1.1"/></svg></span>Covering physicians</b><span>Assigned per patient. Same rights until the assignment ends.</span></div>
             </div>
-            <div class="wm-link wm-d"><p class="to-d">From the server: one row per rehab program</p></div>
-            <div class="wm-card wm-research"><b><span class="wm-av" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="15" cy="12" r="5"/><path d="M4.8 28.5a10.2 10.2 0 0 1 20.4 0"/><circle class="badge" cx="24.6" cy="23.6" r="5.6"/><path d="M22.3 26v-2M24.6 26v-4.3M26.9 26v-3"/></svg></span>Researcher</b><span>Research codes instead of names by default.</span></div>
+            <div class="wm-link wm-d"><p class="to-d">Assigned patients only</p></div>
+            <div class="wm-card wm-research"><b><span class="wm-av" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="7" y="5" width="18" height="22" rx="2.5"/><path d="M11 21v-4M16 21v-7M21 21v-5"/></svg></span>Research export</b><span>Research codes by default. Names need an extra, logged confirmation.</span></div>
           </div>
-          <figcaption>Who sees what. Physicians, in yellow, are the only ones who can approve a plan or resume paused training, and the server enforces it, not the screen.</figcaption>
+          <figcaption>Physicians are in yellow.</figcaption>
         </figure>
       </div>
     </div>
@@ -92,12 +93,18 @@
     <div class="wrap">
       <h2>Scope</h2>
       <div class="prose">
-        <p><strong>Version one covers the whole clinical loop,</strong> from assessment to reassessment. The first pilot is planned on hospital iPads shared between patients on site, with home training as the longer-term case. So patients log in with a code their physician hands them, each patient’s data is partitioned on the tablet, and training works offline.</p>
+        <p><strong>Version one covers the full clinical loop:</strong> assessment, a drafted plan, physician approval, guided training with symptom checks, physician review of the records, and reassessment.</p>
+        <p><strong>Hospital first, home later.</strong> Home training is the goal, but the first pilot is planned on hospital iPads that patients share on site, so rep counting and the physician approval workflow can be validated in a controlled setting before training moves home. That setting shaped three choices:</p>
+        <ul>
+          <li><strong>Shared tablets:</strong> each patient logs in separately, and their data is kept apart on the device.</li>
+          <li><strong>No text messages on the hospital network:</strong> the physician hands each patient a one-time login code in person. At home, patients can log in with a code sent to their phone.</li>
+          <li><strong>Unreliable Wi-Fi:</strong> the tablet keeps the latest approved plan, so training runs offline and records upload when the connection returns. New plans, approvals, and pauses need a connection to arrive.</li>
+        </ul>
         <p><strong>Out of scope on purpose:</strong></p>
         <ul>
-          <li>Prescribing without a physician. The system drafts and never issues.</li>
-          <li>Acting as an emergency channel. Urgent symptoms are directed to emergency services.</li>
-          <li>Replacing the hospital’s record system. Version one stores its own data.</li>
+          <li>Delivering a plan without a physician. The system drafts; nothing reaches a patient until a physician approves it.</li>
+          <li>Acting as an emergency channel. For warning symptoms, the tablet tells patients to seek care or call emergency services; it doesn’t contact anyone for them.</li>
+          <li>Connecting to the hospital’s record system. Version one doesn’t integrate with it; assessments are entered in ExRxAI.</li>
         </ul>
       </div>
     </div>
@@ -165,7 +172,7 @@
         <article class="decision">
           <div>
             <h3>Count only what the tracking can be trusted to count</h3>
-            <p>Each of the 21 exercises has movement criteria set by the prescription, such as joint angle or hold time. Reps that miss them aren’t counted, with a recorded reason and spoken feedback. Pose tracking runs on the tablet, and video never leaves it. Where tracking couldn’t be trusted, I cut scope: after five rounds of on-device testing, heel-raise counts still drifted with camera position, so I shelved the exercise. Five exercises with no quality score yet are left out of the trend line rather than shown as perfect.</p>
+            <p>Each of the 21 exercises has movement criteria set by the prescription, such as joint angle or hold time. Reps that miss them aren’t counted, with a recorded reason and spoken feedback. Pose tracking runs on the tablet, and video never leaves it. Where a setup change fixed tracking, I changed the product: high knees missed 4 or 5 reps in 10 when the patient faced the tablet, so the spoken setup prompt now asks them to stand at a 45-degree angle. Where tracking couldn’t be trusted, I cut scope: after five rounds of on-device testing, heel-raise counts still drifted with camera position, so I shelved the exercise. Five exercises with no quality score yet are left out of the trend line rather than shown as perfect.</p>
           </div>
           <div class="cost"><b>Trade-off</b><p>Strict counting can feel discouraging, and physicians lose an exercise they asked for. In exchange, every number on their screen is one the system can stand behind.</p></div>
         </article>
@@ -180,7 +187,8 @@
         <p><strong>How I’d judge it:</strong> three numbers the patient registry already reports for each 12-week program. Completion rate, change in exercise capacity from baseline to the closing assessment, and the count of symptom reports and physician-ordered pauses. A pilot would set the baseline. Until then, the evidence below is about whether the system works as designed.</p>
         <p><strong>1,602 automated tests pass</strong> (1,019 on the tablet, 583 on the server, full run on October 19, 2026). Because training works offline, both sides evaluate the status rules, and shared test cases keep them in step: 69 on the main branch, 91 with the pending rule change.</p>
         <p><strong>A staged test found three defects.</strong> I checked every clinical number in the PRD against the code, traced how each screen uses the shared rules, then ran 61 scripted checks against the live API, 28 of them with timestamps shifted to simulate weeks passing. Two defects are described above. The third is open: a pause reaches the tablet, but a training page that is already open doesn’t refresh.</p>
-        <p><strong>Counting accuracy isn’t measured yet.</strong> Each exercise was tuned on an iPad until it behaved, but not logged as numbers. The protocol is written (ten reps to standard, five below, three too fast), with a target of at most one valid rep in ten missed and no bad rep counted. It needs a person and the one test iPad.</p>
+        <p><strong>Counting, tested by me.</strong> I tested each exercise on the iPad as I built it and moved on only when it counted correctly, but those checks weren’t logged. So I re-ran four of the 21 exercises on the test iPad in ordinary home lighting and recorded the counts: sit-to-stand, arm curls, side leg raises, and high knees. Each got at least ten reps, two or three of them deliberately below standard, at speeds from slow to faster than patients are likely to move. All four counted every valid rep and none of the substandard ones. High knees got there only after the change to a 45-degree stance; during development, facing the camera, 4 or 5 reps in 10 were miscounted, and the tracking lines on screen were visibly off.</p>
+        <p><strong>What it doesn’t show:</strong> one person, one device, one room, and I am not a cardiac rehab patient. The other 17 exercises were checked during development but not re-tested with recorded counts. Before a pilot, the written protocol (ten reps to standard, five below, three too fast) needs to run with other people, including older adults, against a target of at most one valid rep in ten missed and no bad rep counted.</p>
       </div>
     </div>
   </section>
