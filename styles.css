@@ -1022,3 +1022,14 @@ h1.statement { max-width: 15ch; font-size: clamp(2.3rem, 1.3rem + 3.2vw, 3.9rem)
 }
 .wm-docs .wm-av { width: 32px; height: 32px; }
 .wm-docs .wm-av svg { width: 27px; height: 27px; }
+/* ExRxAI flow: branches inside a step, and the link between the two rows */
+.phase .br { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--rule); font-size: var(--t-xs); line-height: 1.4; color: var(--ink-soft); }
+.phase .br span { position: relative; padding-left: 16px; }
+.phase .br span::before { content: "\2192"; position: absolute; left: 0; top: 0; font-weight: 700; color: var(--ink-soft); }
+.phase .br .br-go::before { content: "\2713"; color: var(--go); }
+.phase .br .br-stop { color: var(--ink); font-weight: 600; }
+.phase .br .br-stop::before { content: ""; left: 1px; top: 4px; width: 4px; height: 9px; border-left: 2.5px solid var(--ink); border-right: 2.5px solid var(--ink); }
+.phase-bridge { margin: 2px 0 -6px !important; font-family: var(--sans) !important; font-size: var(--t-xs) !important; color: var(--ink-soft); padding-left: 22px; position: relative; }
+.phase-bridge::before { content: "\2193"; position: absolute; left: 4px; top: -1px; font-weight: 700; color: var(--ink); font-size: 1rem; }
+.phase li.loop b::before { content: "\21BA\00a0"; }
+.phase li.loop { justify-content: flex-start; }
