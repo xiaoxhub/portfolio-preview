@@ -1033,3 +1033,5 @@ h1.statement { max-width: 15ch; font-size: clamp(2.3rem, 1.3rem + 3.2vw, 3.9rem)
 .phase-bridge::before { content: "\2193"; position: absolute; left: 4px; top: -1px; font-weight: 700; color: var(--ink); font-size: 1rem; }
 .phase li.loop b::before { content: "\21BA\00a0"; }
 .phase li.loop { justify-content: flex-start; }
+.next-card .gate { margin-top: auto !important; padding-top: 10px; border-top: 1px dashed var(--rule); font-size: var(--t-xs) !important; line-height: 1.45 !important; color: var(--ink-soft); }
+.next-card .gate strong { color: var(--ink); }

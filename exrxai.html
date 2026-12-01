@@ -188,11 +188,16 @@
     <div class="wrap">
       <h2>Validation so far</h2>
       <div class="prose">
-        <p><strong>How I’d judge it:</strong> three numbers the patient registry already reports for each 12-week program. Completion rate, change in exercise capacity from baseline to the closing assessment, and the count of symptom reports and physician-ordered pauses. A pilot would set the baseline. Until then, the evidence below is about whether the system works as designed.</p>
-        <p><strong>1,602 automated tests pass</strong> (1,019 on the tablet, 583 on the server, full run on October 19, 2026). Because training works offline, both sides evaluate the status rules, and shared test cases keep them in step: 69 on the main branch, 91 with the pending rule change.</p>
-        <p><strong>A staged test found three defects.</strong> I checked every clinical number in the PRD against the code, traced how each screen uses the shared rules, then ran 61 scripted checks against the live API, 28 of them with timestamps shifted to simulate weeks passing. Two defects are described above. The third is open: a pause reaches the tablet, but a training page that is already open doesn’t refresh.</p>
-        <p><strong>Counting, tested by me.</strong> I tested each exercise on the iPad as I built it and moved on only when it counted correctly, but those checks weren’t logged. So I re-ran four of the 21 exercises on the test iPad in ordinary home lighting and recorded the counts: sit-to-stand, arm curls, side leg raises, and high knees. Each got at least ten reps, two or three of them deliberately below standard, at speeds from slow to faster than patients are likely to move. All four counted every valid rep and none of the substandard ones. High knees got there only after the change to a 45-degree stance; during development, facing the camera, 4 or 5 reps in 10 were miscounted, and the tracking lines on screen were visibly off.</p>
-        <p><strong>What it doesn’t show:</strong> one person, one device, one room, and I am not a cardiac rehab patient. The other 17 exercises were checked during development but not re-tested with recorded counts. Before a pilot, the written protocol (ten reps to standard, five below, three too fast) needs to run with other people, including older adults, against a target of at most one valid rep in ten missed and no bad rep counted.</p>
+        <p><strong>How I’d judge it.</strong> The patient registry already reports three things for each program:</p>
+        <ul>
+          <li><strong>Completion:</strong> training days completed divided by prescribed days, over the program’s finished weeks.</li>
+          <li><strong>Exercise capacity:</strong> change from the first to the final assessment, with different tests converted to one common unit.</li>
+          <li><strong>Symptom reports and physician-ordered pauses:</strong> tracked for safety, not scored as success. More reports can mean patients are reporting more readily.</li>
+        </ul>
+        <p>A pilot would give these their first real-use numbers. Without a comparison group, it couldn’t show that the product caused a change. Until then, the evidence below shows whether the system works as designed.</p>
+        <p><strong>Software checks.</strong> 1,602 automated tests passed in a full run on October 19, 2026. Because training works offline, the tablet and the server both apply the status rules, and shared test cases make sure they reach the same result. A staged test found three defects: I checked every clinical number in the PRD against the code, then ran 61 scripted checks against the live API, some with timestamps shifted to simulate weeks passing. Two defects are described above. The third is open: a physician’s pause reaches the tablet, but a training page that is already open doesn’t update. A pause is meant to stop training at once, so this must be fixed and retested before a pilot.</p>
+        <p><strong>Counting, tested by me.</strong> I tested each exercise on the iPad as I built it and moved on only when it counted correctly, but those checks weren’t logged. So I re-ran four of the 21 exercises on the test iPad in ordinary home lighting and recorded the counts: sit-to-stand, arm curls, side leg raises, and high knees. Each got at least ten reps, two or three of them deliberately below standard, at speeds up to the fastest pace I could keep. All four counted every valid rep and none of the substandard ones. High knees got there only after the change to a 45-degree stance; during development, facing the camera, 4 or 5 reps in 10 were miscounted.</p>
+        <p><strong>Still to validate.</strong> The re-test was one person, one device, one room, and I am not a cardiac rehab patient. No miscounts in a small sample doesn’t mean they can’t happen. The other 17 exercises were checked during development but not re-tested with recorded counts. Before a pilot, a written protocol needs to run with other people, including older adults: ten reps to standard, five below standard, and three too fast for the exercise’s rules, which either reject such a rep or lower its quality score. The acceptance threshold, agreed with the partner physician: at most one valid rep in ten missed, and no below-standard rep counted.</p>
       </div>
     </div>
   </section>
@@ -201,8 +206,8 @@
     <div class="wrap">
       <h2>What I learned</h2>
       <div class="prose">
-        <p><strong>The defects that mattered sat at seams, not in formulas:</strong> a correct rule one screen didn’t consult, or a stored result that outlived its rule. So every status rule now lives in one place, with test cases both the tablet and the server must pass.</p>
-        <p><strong>Operations fail more quietly than code.</strong> Twice a changed network address left training data sitting on an iPad, for five days and then three, before anyone noticed. That is why “no sync for 3 days” is on the physician’s workbench.</p>
+        <p><strong>A correct rule isn’t enough.</strong> The defects that mattered sat around the rules, not in them: a screen that didn’t consult a rule, and a stored risk level that outlived the rule that produced it. Each needed its own fix. The tablet and the server each keep their status rules in one place, read the same rule settings, and must pass the same test cases. On a branch awaiting merge, a rule change recomputes stored levels as new records, so the history is kept and an outdated level can’t be approved.</p>
+        <p><strong>No data doesn’t mean no training.</strong> During testing, a changed network address twice left training records sitting on the test iPad, for five days and then three, before I noticed. A flag can’t restore a sync, and it can’t tell a patient who skipped training from a tablet that couldn’t upload. What it can do is make data freshness visible: the workbench shows how long it has been since each patient’s last data, and the tablet tells patients when their records haven’t reached their physician.</p>
       </div>
     </div>
   </section>
@@ -211,12 +216,12 @@
     <div class="wrap">
       <h2>Before a pilot</h2>
       <div class="prose">
-        <p>In healthcare, what blocks a pilot is rarely a missing feature.</p>
+        <p>Before this system is ready for a hospital pilot, four conditions need to be met.</p>
         <ul>
-          <li><strong>Clinical rules for unresolved cases,</strong> such as how to proceed when most risk data is missing.</li>
-          <li><strong>Reliable pauses:</strong> fix the open defect and add push notifications, so a pause reaches an idle tablet.</li>
-          <li><strong>Deployment and backups:</strong> a hospital-hosted server, with restores verified. There are no backups today, which alone rules out real patient data.</li>
-          <li><strong>Data and regulation:</strong> the server stores structured results only, records are append-only, and every access is logged. What else the hospital requires is a question for the pilot site.</li>
+          <li><strong>Rules confirmed:</strong> the partner physician has confirmed how unresolved cases are handled, such as a patient with most risk data missing, and each rule has a test case the tablet and the server pass.</li>
+          <li><strong>Pauses verified:</strong> a physician’s pause stops training on a page that is already open and on an idle tablet, the physician can see whether a pause has reached the tablet, and what an offline tablet allows is agreed with the physician and tested.</li>
+          <li><strong>Recoverable deployment:</strong> a deployment environment the hospital approves, with a backup actually restored in a drill. There are no backups today, which alone rules out real patient data.</li>
+          <li><strong>Pilot requirements settled:</strong> agree with the pilot hospital on data handling, access, and retention, and on the approval and regulatory path, and complete what they require before any patient is enrolled. Already in place: the tablet uploads structured results, never video; records are append-only; and every access is logged.</li>
         </ul>
       </div>
     </div>
@@ -226,22 +231,24 @@
     <div class="wrap">
       <h2>Where AI comes next</h2>
       <div class="prose">
-        <p><strong>AI earns each new job by evidence, one step at a time.</strong> The first steps are ones where a person still checks every output.</p>
+        <p><strong>AI earns each new job by evidence.</strong> The first two candidates keep a physician checking every output, and each must pass a proposed test before it enters the workflow.</p>
         <div class="next-grid">
           <div class="next-card">
-            <span class="when">First · a person checks every output</span>
+            <span class="when">First · physician confirms every value</span>
             <b>Read test reports</b>
-            <p>Pull key values from test and discharge reports, each shown beside its source, for the physician to confirm. It targets the missing data on the risk card, and the model must run in-country or on hospital servers.</p>
+            <p>Pull values that already appear in test and discharge reports, each shown beside its source, for the physician to confirm. The aim is fewer values typed by hand or left off the risk card; it can’t supply what a report doesn’t contain. Where the model runs is a deployment condition to settle with the hospital.</p>
+            <p class="gate"><strong>Proposed test:</strong> values, units, dates, and sources match the physician’s own reading of the same reports.</p>
           </div>
           <div class="next-card">
-            <span class="when">First · built from structured data</span>
+            <span class="when">First · physician reviews every summary</span>
             <b>A weekly summary per patient</b>
-            <p>A few sentences on training, quality, and symptoms, each linked to the records it came from, so the physician reads less and nothing can be invented.</p>
+            <p>A few sentences on training, movement quality, and symptoms. Every statement links to the records behind it, and missing data is labeled as missing. A template could cover counts and rates; AI is worth adding only if it connects records in ways that save the physician reading.</p>
+            <p class="gate"><strong>Proposed test:</strong> every statement is supported, nothing important is left out, and review takes less time than with a plain template.</p>
           </div>
           <div class="next-card stays">
             <span class="when">Always</span>
             <b>Stays with the physician</b>
-            <p>Approving a plan, pausing or resuming training, and reading every symptom report. AI can suggest; it never decides or filters.</p>
+            <p>Approving or changing a plan, pausing or resuming training, and acknowledging symptom reports. Fixed rules can pause training or group patients, as described above. An AI model never approves, changes, or resumes anything, and never hides a symptom report.</p>
           </div>
         </div>
       </div>
